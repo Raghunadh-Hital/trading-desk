@@ -148,11 +148,18 @@ export function createServerApp() {
     });
   });
 
-  // Auth: logout
+  // Auth: logout (ends session token only, preserves stored API credentials)
   app.post('/api/auth/logout', (_req, res) => {
-    fyersService.logout();
+    fyersService.logout(false);
     tickAggregator.destroy();
     res.json({ success: true, message: 'Logged out successfully' });
+  });
+
+  // Auth: reset-credentials (explicitly wipes both credentials and session)
+  app.post('/api/auth/reset-credentials', (_req, res) => {
+    fyersService.logout(true);
+    tickAggregator.destroy();
+    res.json({ success: true, message: 'Credentials and session reset successfully' });
   });
 
   // Auth: manual token injection (for testing or direct token setups)

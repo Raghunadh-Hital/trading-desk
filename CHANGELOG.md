@@ -2,6 +2,16 @@
 
 All notable changes to Vela, newest first.
 
+## [0.10.19]
+
+### Added
+
+- **Dedicated 24-hour daily session login screen.** Users who have configured their broker API credentials once are now presented with a streamlined daily re-authentication screen containing a single 1-click login action. Clear in-app guidance details why SEBI and Indian exchange regulations mandate daily token renewal while preserving user credentials safely on device.
+
+### Fixed
+
+- **Preserve stored broker credentials across 24-hour token expiration.** Session token invalidation and daily token expiration no longer clear stored API credentials from local disk, preventing repetitive credential re-entry.
+
 ## [0.10.18]
 
 ### Added

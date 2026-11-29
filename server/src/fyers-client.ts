@@ -106,10 +106,10 @@ export class FyersClientService {
         return true;
       }
       const msg = (res?.message || '').toLowerCase();
-      // Only logout on explicit token rejection/expiration, NEVER on rate limits or invalid input
+      // Only expire session on explicit token rejection/expiration, NEVER on rate limits or invalid input
       if (res && (res.code === -16 || res.code === 401 || (res.s === 'error' && /expired|could not authenticate/i.test(msg)))) {
         console.warn('[fyers-client] Token validation failed: token is expired or unauthorized');
-        this.logout();
+        this.expireSession();
         return false;
       }
       return Boolean(this.currentToken);
@@ -117,7 +117,7 @@ export class FyersClientService {
       const msg = (err?.message || (typeof err === 'string' ? err : JSON.stringify(err)) || '').toLowerCase();
       if (err?.code === -16 || err?.code === 401 || /token is invalid|expired token|could not authenticate the user/i.test(msg)) {
         console.warn('[fyers-client] Token expired on profile test:', err?.message || err);
-        this.logout();
+        this.expireSession();
         return false;
       }
       return Boolean(this.currentToken);
@@ -136,13 +136,19 @@ export class FyersClientService {
     saveStoredToken(token);
   }
 
-  public logout(): void {
+  public expireSession(): void {
     this.currentToken = null;
     this.lastValidatedAt = 0;
-    config.fyersAppId = '';
-    config.fyersSecretKey = '';
     clearStoredToken();
-    clearStoredCredentials();
+  }
+
+  public logout(clearCredentials = false): void {
+    this.expireSession();
+    if (clearCredentials) {
+      config.fyersAppId = '';
+      config.fyersSecretKey = '';
+      clearStoredCredentials();
+    }
   }
 
   public getLoginUrl(state = 'vela_state'): string {
@@ -297,7 +303,7 @@ export class FyersClientService {
                 historyCache.set(c.cacheKey, candles, c.isToday ? 120 : 86400);
                 return candles;
               } else if (res && (res as any).code === -16) {
-                this.logout();
+                this.expireSession();
               }
             } catch (err: any) {
               const errMsg = err?.message || (typeof err === 'string' ? err : JSON.stringify(err)) || '';
@@ -315,7 +321,7 @@ export class FyersClientService {
               }
               console.warn(`[fyers-client] Chunk [${c.from}..${c.to}] error:`, errMsg);
               if (/could not authenticate the user|token is invalid|expired token/i.test(errMsg) || err?.code === -16) {
-                this.logout();
+                this.expireSession();
               }
             }
             return [];

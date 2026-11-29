@@ -805,6 +805,18 @@ const oauthLoginLink = document.getElementById('oauth-login-link');
 const screenTokenInput = document.getElementById('screen-token-input') as HTMLInputElement | null;
 const screenTokenBtn = document.getElementById('screen-token-btn');
 
+// Dedicated 24-Hour Daily Login Elements
+const dailyLoginContainer = document.getElementById('daily-login-container');
+const onboardingContainer = document.getElementById('onboarding-container');
+const dailyLoginBtn = document.getElementById('daily-login-btn');
+const dailyWaitingNotice = document.getElementById('daily-waiting-notice');
+const dailyReopenBrowserBtn = document.getElementById('daily-reopen-browser-btn');
+const switchToReconfigureBtn = document.getElementById('switch-to-reconfigure-btn');
+const backToDailyBtn = document.getElementById('back-to-daily-btn');
+
+let userRequestedReconfigure = false;
+let isFyersConfigured = false;
+
 // Session state: Step 4 is only considered saved if user enters credentials and saves them in this session
 let isStep4SavedInSession = false;
 
@@ -825,6 +837,30 @@ cancelLogoutBtn?.addEventListener('click', () => {
 logoutConfirmModal?.addEventListener('click', (e) => {
     if (e.target === logoutConfirmModal) {
         logoutConfirmModal.classList.remove('open');
+    }
+});
+
+dailyLoginBtn?.addEventListener('click', (e) => {
+    if (dailyWaitingNotice) dailyWaitingNotice.style.display = 'block';
+    openFyersOAuthLogin(e);
+});
+
+dailyReopenBrowserBtn?.addEventListener('click', (e) => {
+    openFyersOAuthLogin(e);
+});
+
+switchToReconfigureBtn?.addEventListener('click', () => {
+    userRequestedReconfigure = true;
+    if (dailyLoginContainer) dailyLoginContainer.style.display = 'none';
+    if (onboardingContainer) onboardingContainer.style.display = 'flex';
+    if (backToDailyBtn) backToDailyBtn.style.display = 'inline-block';
+});
+
+backToDailyBtn?.addEventListener('click', () => {
+    userRequestedReconfigure = false;
+    if (isFyersConfigured) {
+        if (dailyLoginContainer) dailyLoginContainer.style.display = 'flex';
+        if (onboardingContainer) onboardingContainer.style.display = 'none';
     }
 });
 
@@ -1005,6 +1041,7 @@ async function checkFyersStatus() {
                 statusDot.className = 'status-dot online';
                 statusLabel.textContent = 'FYERS: Authenticated';
                 if (screenWaitingNotice) screenWaitingNotice.style.display = 'none';
+                if (dailyWaitingNotice) dailyWaitingNotice.style.display = 'none';
                 setLoginScreenVisible(false);
                 if (headerLogoutBtn) {
                     headerLogoutBtn.classList.add('visible');
@@ -1018,6 +1055,7 @@ async function checkFyersStatus() {
                     void reloadChartsAndIndicators();
                 }
                 wasAuthenticated = true;
+                userRequestedReconfigure = false;
             } else {
                 wasAuthenticated = false;
                 statusDot.className = 'status-dot';
@@ -1026,50 +1064,64 @@ async function checkFyersStatus() {
                     headerLogoutBtn.style.display = 'none';
                 }
 
-                const hasInputs = Boolean(screenAppIdInput?.value.trim() && screenSecretKeyInput?.value.trim());
-                if (!isStep4SavedInSession || !hasInputs) {
-                    statusLabel.textContent = 'FYERS: Credentials Not Configured';
-                    if (screenStatusText) screenStatusText.textContent = 'Step 4: Configure FYERS API Credentials';
-                    screenStatusBadge?.classList.remove('configured');
-                    
-                    // Step 4 needs action
-                    step2Card?.classList.remove('completed');
-                    timelineStep4?.classList.remove('completed');
-                    if (step2Tag) step2Tag.textContent = 'Action Required';
+                isFyersConfigured = Boolean(data.configured || isStep4SavedInSession);
 
-                    // Step 5 locked & strictly disabled
-                    step3Card?.classList.add('locked');
-                    step3Card?.classList.remove('active');
-                    timelineStep5?.classList.remove('active');
-                    timelineStep5?.classList.remove('completed');
-                    if (step3Tag) step3Tag.textContent = 'Awaiting Step 4';
-                    if (screenLoginBtn) {
-                        screenLoginBtn.setAttribute('disabled', 'true');
-                        screenLoginBtn.classList.add('disabled');
-                        screenLoginBtn.style.opacity = '0.45';
-                        screenLoginBtn.style.pointerEvents = 'none';
-                    }
+                // If user has saved credentials previously (saved once), show the dedicated 24h daily login screen:
+                if (isFyersConfigured && !userRequestedReconfigure) {
+                    statusLabel.textContent = 'FYERS: Daily Login Required';
+                    if (dailyLoginContainer) dailyLoginContainer.style.display = 'flex';
+                    if (onboardingContainer) onboardingContainer.style.display = 'none';
                 } else {
-                    statusLabel.textContent = 'FYERS: Login Required (Session Expired)';
-                    if (screenStatusText) screenStatusText.textContent = 'Step 5: Ready to Log in with FYERS';
-                    screenStatusBadge?.classList.add('configured');
+                    // Initial first-time setup or explicit reconfiguration: show full onboarding steps
+                    if (dailyLoginContainer) dailyLoginContainer.style.display = 'none';
+                    if (onboardingContainer) onboardingContainer.style.display = 'flex';
+                    if (backToDailyBtn) backToDailyBtn.style.display = isFyersConfigured ? 'inline-block' : 'none';
 
-                    // Step 1, 2, 3, 4 completed
-                    if (step1Tag) step1Tag.textContent = 'Configured ✓';
-                    step2Card?.classList.add('completed');
-                    timelineStep4?.classList.add('completed');
-                    if (step2Tag) step2Tag.textContent = 'Saved ✓';
+                    const hasInputs = Boolean(screenAppIdInput?.value.trim() && screenSecretKeyInput?.value.trim());
+                    if (!isFyersConfigured && !hasInputs) {
+                        statusLabel.textContent = 'FYERS: Credentials Not Configured';
+                        if (screenStatusText) screenStatusText.textContent = 'Step 4: Configure FYERS API Credentials';
+                        screenStatusBadge?.classList.remove('configured');
+                        
+                        // Step 4 needs action
+                        step2Card?.classList.remove('completed');
+                        timelineStep4?.classList.remove('completed');
+                        if (step2Tag) step2Tag.textContent = 'Action Required';
 
-                    // Step 5 unlocked and active
-                    step3Card?.classList.remove('locked');
-                    step3Card?.classList.add('active');
-                    timelineStep5?.classList.add('active');
-                    if (step3Tag) step3Tag.textContent = 'Ready to Connect';
-                    if (screenLoginBtn) {
-                        screenLoginBtn.removeAttribute('disabled');
-                        screenLoginBtn.classList.remove('disabled');
-                        screenLoginBtn.style.opacity = '1';
-                        screenLoginBtn.style.pointerEvents = 'auto';
+                        // Step 5 locked & strictly disabled
+                        step3Card?.classList.add('locked');
+                        step3Card?.classList.remove('active');
+                        timelineStep5?.classList.remove('active');
+                        timelineStep5?.classList.remove('completed');
+                        if (step3Tag) step3Tag.textContent = 'Awaiting Step 4';
+                        if (screenLoginBtn) {
+                            screenLoginBtn.setAttribute('disabled', 'true');
+                            screenLoginBtn.classList.add('disabled');
+                            screenLoginBtn.style.opacity = '0.45';
+                            screenLoginBtn.style.pointerEvents = 'none';
+                        }
+                    } else {
+                        statusLabel.textContent = 'FYERS: Login Required (Session Expired)';
+                        if (screenStatusText) screenStatusText.textContent = 'Step 5: Ready to Log in with FYERS';
+                        screenStatusBadge?.classList.add('configured');
+
+                        // Step 1, 2, 3, 4 completed
+                        if (step1Tag) step1Tag.textContent = 'Configured ✓';
+                        step2Card?.classList.add('completed');
+                        timelineStep4?.classList.add('completed');
+                        if (step2Tag) step2Tag.textContent = 'Saved ✓';
+
+                        // Step 5 unlocked and active
+                        step3Card?.classList.remove('locked');
+                        step3Card?.classList.add('active');
+                        timelineStep5?.classList.add('active');
+                        if (step3Tag) step3Tag.textContent = 'Ready to Connect';
+                        if (screenLoginBtn) {
+                            screenLoginBtn.removeAttribute('disabled');
+                            screenLoginBtn.classList.remove('disabled');
+                            screenLoginBtn.style.opacity = '1';
+                            screenLoginBtn.style.pointerEvents = 'auto';
+                        }
                     }
                 }
                 setLoginScreenVisible(true);
@@ -1181,7 +1233,6 @@ const modalSaveCredsBtn = document.getElementById('modal-save-creds-btn');
 const modalLogoutBtn = document.getElementById('modal-logout-btn');
 
 async function performLogout() {
-    isStep4SavedInSession = false;
     try {
         logoutConfirmModal?.classList.remove('open');
         authModal?.classList.remove('open');
@@ -1192,36 +1243,14 @@ async function performLogout() {
     currentFyersProvider?.clearCache();
     wasAuthenticated = false;
     statusDot.className = 'status-dot';
-    statusLabel.textContent = 'FYERS: Logged Out';
+    statusLabel.textContent = 'FYERS: Daily Login Required';
 
     if (headerLogoutBtn) {
         headerLogoutBtn.classList.remove('visible');
         headerLogoutBtn.style.display = 'none';
     }
 
-    if (screenAppIdInput) screenAppIdInput.value = '';
-    if (screenSecretKeyInput) screenSecretKeyInput.value = '';
-    if (step2Feedback) {
-        step2Feedback.style.display = 'none';
-        step2Feedback.textContent = '';
-    }
-
-    step2Card?.classList.remove('completed');
-    timelineStep4?.classList.remove('completed');
-    if (step2Tag) step2Tag.textContent = 'Action Required';
-
-    step3Card?.classList.add('locked');
-    step3Card?.classList.remove('active');
-    timelineStep5?.classList.remove('active');
-    timelineStep5?.classList.remove('completed');
-    if (step3Tag) step3Tag.textContent = 'Awaiting Step 4';
-    if (screenLoginBtn) {
-        screenLoginBtn.setAttribute('disabled', 'true');
-        screenLoginBtn.classList.add('disabled');
-        screenLoginBtn.style.opacity = '0.45';
-        screenLoginBtn.style.pointerEvents = 'none';
-    }
-
+    userRequestedReconfigure = false;
     setLoginScreenVisible(true);
     await checkFyersStatus();
 }

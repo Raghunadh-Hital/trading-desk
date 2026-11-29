@@ -575,6 +575,115 @@
                 color: #A7F3D0;
             }
 
+            /* Dedicated 24-Hour Daily Session Re-Login Screen */
+            .daily-login-container {
+                width: 100%;
+                max-width: 620px;
+                margin: 40px auto 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .daily-login-card {
+                width: 100%;
+                background: #FFFFFF;
+                border-radius: 20px;
+                padding: 40px 36px;
+                box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+                color: #172033;
+                text-align: center;
+                box-sizing: border-box;
+            }
+            .daily-login-card h2 {
+                margin: 10px 0 8px;
+                font-size: 26px;
+                font-weight: 800;
+                font-family: 'Montserrat', sans-serif;
+                color: #0F172A;
+                letter-spacing: -0.02em;
+            }
+            .daily-subtitle {
+                margin: 0 auto 24px;
+                font-size: 14px;
+                color: #475569;
+                line-height: 1.5;
+                max-width: 500px;
+            }
+            .why-24h-box {
+                background: #F8FAFC;
+                border: 1px solid #E2E8F0;
+                border-radius: 14px;
+                padding: 18px 20px;
+                text-align: left;
+                margin-bottom: 26px;
+            }
+            .why-24h-header {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                font-weight: 700;
+                color: #1E293B;
+                margin-bottom: 6px;
+            }
+            .why-24h-text {
+                font-size: 12px;
+                color: #64748B;
+                line-height: 1.5;
+                margin: 0 0 12px;
+            }
+            .why-24h-points {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .why-point {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                font-size: 12px;
+                color: #334155;
+                line-height: 1.45;
+            }
+            .why-point .check-icon {
+                color: #10B981;
+                font-weight: 800;
+                font-size: 14px;
+                line-height: 1;
+            }
+            .daily-action-box {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                margin-bottom: 12px;
+                width: 100%;
+            }
+            .daily-footer {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                font-size: 12px;
+                color: #64748B;
+                margin-top: 20px;
+                padding-top: 18px;
+                border-top: 1px solid #F1F5F9;
+            }
+            .text-link-btn {
+                background: none;
+                border: none;
+                color: #344BCD;
+                font-weight: 600;
+                cursor: pointer;
+                text-decoration: underline;
+                font-size: 12px;
+                padding: 0;
+                font-family: inherit;
+            }
+            .text-link-btn:hover {
+                color: #1E2E99;
+            }
+
             /* Vertical Timeline Component */
             .timeline-track {
                 position: relative;
@@ -1082,7 +1191,72 @@
 
         <!-- Fullscreen Vertical Timeline Onboarding Screen -->
         <div id="login-screen">
-            <div class="onboarding-container">
+            <!-- Dedicated 24-Hour Daily Session Re-Login Screen (Displayed when credentials are already configured) -->
+            <div id="daily-login-container" class="daily-login-container" style="display: none;">
+                <div class="daily-login-card">
+                    <div class="onboarding-status-pill configured" style="margin-bottom: 12px;">
+                        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h7l4 4v7a1 1 0 0 1-1 1z"/>
+                            <path d="M10 2v4H5V2M5 14v-5h6v5"/>
+                        </svg>
+                        <span>API Credentials Saved on Device</span>
+                    </div>
+
+                    <h2>Daily Market Session Verification</h2>
+                    <p class="daily-subtitle">
+                        Your FYERS credentials remain securely saved on this PC. Re-authenticate below to start today's live NSE &amp; BSE market session.
+                    </p>
+
+                    <!-- Explanatory Box: Why 24-hour Login? -->
+                    <div class="why-24h-box">
+                        <div class="why-24h-header">
+                            <span style="font-size: 15px;">🛡️</span>
+                            <strong>Why is 24-Hour verification required?</strong>
+                        </div>
+                        <p class="why-24h-text">
+                            Under Indian regulatory guidelines (SEBI &amp; stock exchange mandates), broker API trading sessions automatically expire every 24 hours to protect your account from unauthorized trading access.
+                        </p>
+                        <div class="why-24h-points">
+                            <div class="why-point">
+                                <span class="check-icon">✓</span>
+                                <span><strong>Credentials Saved:</strong> Your App ID and Secret Key are stored locally and will never need to be entered again.</span>
+                            </div>
+                            <div class="why-point">
+                                <span class="check-icon">✓</span>
+                                <span><strong>1-Click Auth:</strong> Click below to verify in your browser with standard OTP / biometric verification.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Single 1-Click Login Button -->
+                    <div class="daily-action-box">
+                        <button type="button" id="daily-login-btn" class="white-blue-btn primary-launch">
+                            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3M6 11l3-3-3-3M1 8h8"/>
+                            </svg>
+                            <span>Log in with FYERS (1-Click)</span>
+                        </button>
+
+                        <div id="daily-waiting-notice" style="display: none; background: #F0F4FE; border: 1.5px solid #344BCD; border-radius: 10px; padding: 14px 16px; font-size: 12px; color: #172033; text-align: center; line-height: 1.5; width: 100%; box-sizing: border-box; margin-top: 14px;">
+                            <div style="font-weight: 700; color: #344BCD; font-size: 13px; margin-bottom: 4px;">🌐 Authorizing in Your Browser</div>
+                            <div>Complete login in your browser window. Trading Desk will automatically unlock and begin live streaming!</div>
+                            <button type="button" id="daily-reopen-browser-btn" class="white-blue-btn" style="margin-top: 10px; padding: 6px 16px !important; font-size: 11px !important;">Reopen Browser Window</button>
+                        </div>
+                    </div>
+
+                    <!-- Footer & Settings switch -->
+                    <div class="daily-footer">
+                        <span>Need to use a different App ID or Secret Key?</span>
+                        <button type="button" id="switch-to-reconfigure-btn" class="text-link-btn">Update Credentials</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- First-Time Onboarding Container (Displayed ONLY when credentials have not been configured yet) -->
+            <div id="onboarding-container" class="onboarding-container">
+                <div style="text-align: center; margin-bottom: -10px;">
+                    <button type="button" id="back-to-daily-btn" class="text-link-btn" style="color: #FFFFFF; font-size: 13px; text-decoration: underline; display: none;">← Back to 1-Click Login</button>
+                </div>
                 <div class="onboarding-header">
                     <div class="onboarding-status-pill" id="screen-status-badge">
                         <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">

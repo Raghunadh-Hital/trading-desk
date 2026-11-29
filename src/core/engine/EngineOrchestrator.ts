@@ -253,9 +253,7 @@ export class EngineOrchestrator implements IndicatorController, PaneController, 
         this.renderer.mount(container, config.theme);
         // The renderer's in-chart settings dialog reports edits here → re-run that indicator.
         this.renderer.onInputChange((e) =>
-            e.kind === 'prop'
-                ? this.applyProps(e.indicatorId, { [e.key]: e.value }, 250)
-                : this.applyInputs(e.indicatorId, { [e.key]: e.value }, 250),
+            e.kind === 'prop' ? this.applyProps(e.indicatorId, { [e.key]: e.value }) : this.applyInputs(e.indicatorId, { [e.key]: e.value }),
         );
         // The renderer's in-chart legend ✕ reports a removal here → tear the indicator down.
         this.renderer.onRemoveIndicator((id) => this.removeIndicator(id));
@@ -1751,13 +1749,9 @@ export class EngineOrchestrator implements IndicatorController, PaneController, 
             record.session = undefined;
             record.pendingStructural = true; // every value changed → full remount, not a patch
             record.pendingCause = 'market';
-            if (this.bars.length > 0) {
-                this.setLoading(record, true);
-                const handle = this.handles.get(record.id);
-                if (handle) this.executeIndicator(record.id, handle);
-            } else {
-                this.setLoading(record, false);
-            }
+            this.setLoading(record, this.bars.length > 0);
+            const handle = this.handles.get(record.id);
+            if (handle) this.executeIndicator(record.id, handle);
         }
     }
 
@@ -2073,9 +2067,7 @@ export class EngineOrchestrator implements IndicatorController, PaneController, 
                     }, debounceMs),
                 );
             } else {
-                setTimeout(() => {
-                    record.session?.update(record.inputValues);
-                }, 0);
+                record.session.update(record.inputValues);
             }
         } else if (record.native && !record.hidden) {
             record.native.instance.setInputs(record.inputValues);
@@ -2116,9 +2108,7 @@ export class EngineOrchestrator implements IndicatorController, PaneController, 
                 }, debounceMs),
             );
         } else {
-            setTimeout(() => {
-                record.session?.update(record.inputValues, record.propValues);
-            }, 0);
+            record.session.update(record.inputValues, record.propValues);
         }
         this.events.emit('indicator:inputs', { id });
     }

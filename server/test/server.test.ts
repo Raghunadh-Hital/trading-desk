@@ -175,6 +175,48 @@ describe('Vela FYERS Server Proxy', () => {
         }
       );
       expect(logoutResult).toEqual({ success: true, message: 'Logged out successfully' });
+
+      // Verifies that after logging out of the session, API credentials remain safely stored
+      let statusAfterLogout: any = null;
+      await (app as any).handle(
+        { method: 'GET', url: '/api/auth/status', headers: {} },
+        {
+          statusCode: 200,
+          setHeader: () => {},
+          json: (data: any) => {
+            statusAfterLogout = data;
+          },
+        }
+      );
+      expect(statusAfterLogout.configured).toBe(true);
+      expect(statusAfterLogout.authenticated).toBe(false);
+
+      // Reset credentials explicitly wipes credentials
+      let resetResult: any = null;
+      await (app as any).handle(
+        { method: 'POST', url: '/api/auth/reset-credentials', headers: {} },
+        {
+          statusCode: 200,
+          setHeader: () => {},
+          json: (data: any) => {
+            resetResult = data;
+          },
+        }
+      );
+      expect(resetResult.success).toBe(true);
+
+      let statusAfterReset: any = null;
+      await (app as any).handle(
+        { method: 'GET', url: '/api/auth/status', headers: {} },
+        {
+          statusCode: 200,
+          setHeader: () => {},
+          json: (data: any) => {
+            statusAfterReset = data;
+          },
+        }
+      );
+      expect(statusAfterReset.configured).toBe(false);
     });
 
     it('searches symbols and finds SME stocks like FELIX and popular equities', () => {
