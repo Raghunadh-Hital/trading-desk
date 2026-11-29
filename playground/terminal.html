@@ -594,6 +594,23 @@
                 text-align: center;
                 box-sizing: border-box;
             }
+            .daily-status-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 7px 18px;
+                border-radius: 9999px;
+                font-size: 12px;
+                font-weight: 700;
+                background: #ECFDF5;
+                border: 1.5px solid #10B981;
+                color: #065F46; /* High contrast, bold, easily readable deep emerald green */
+                margin-bottom: 14px;
+                box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+            }
+            .daily-status-pill svg {
+                stroke: #059669;
+            }
             .daily-login-card h2 {
                 margin: 10px 0 8px;
                 font-size: 26px;
@@ -605,13 +622,13 @@
             .daily-subtitle {
                 margin: 0 auto 24px;
                 font-size: 14px;
-                color: #475569;
-                line-height: 1.5;
+                color: #334155;
+                line-height: 1.55;
                 max-width: 500px;
             }
             .why-24h-box {
                 background: #F8FAFC;
-                border: 1px solid #E2E8F0;
+                border: 1.5px solid #E2E8F0;
                 border-radius: 14px;
                 padding: 18px 20px;
                 text-align: left;
@@ -621,15 +638,15 @@
                 display: flex;
                 align-items: center;
                 gap: 8px;
-                font-size: 13px;
-                font-weight: 700;
-                color: #1E293B;
-                margin-bottom: 6px;
+                font-size: 13.5px;
+                font-weight: 800;
+                color: #0F172A;
+                margin-bottom: 8px;
             }
             .why-24h-text {
-                font-size: 12px;
-                color: #64748B;
-                line-height: 1.5;
+                font-size: 12.5px;
+                color: #334155;
+                line-height: 1.55;
                 margin: 0 0 12px;
             }
             .why-24h-points {
@@ -641,15 +658,19 @@
                 display: flex;
                 align-items: flex-start;
                 gap: 8px;
-                font-size: 12px;
-                color: #334155;
-                line-height: 1.45;
+                font-size: 12.5px;
+                color: #1E293B;
+                line-height: 1.5;
+            }
+            .why-point strong {
+                color: #0F172A;
+                font-weight: 700;
             }
             .why-point .check-icon {
-                color: #10B981;
+                color: #059669;
                 font-weight: 800;
                 font-size: 14px;
-                line-height: 1;
+                line-height: 1.2;
             }
             .daily-action-box {
                 display: flex;
@@ -663,8 +684,8 @@
                 align-items: center;
                 justify-content: center;
                 gap: 8px;
-                font-size: 12px;
-                color: #64748B;
+                font-size: 12.5px;
+                color: #475569;
                 margin-top: 20px;
                 padding-top: 18px;
                 border-top: 1px solid #F1F5F9;
@@ -672,16 +693,16 @@
             .text-link-btn {
                 background: none;
                 border: none;
-                color: #344BCD;
-                font-weight: 600;
+                color: #2563EB;
+                font-weight: 700;
                 cursor: pointer;
                 text-decoration: underline;
-                font-size: 12px;
+                font-size: 12.5px;
                 padding: 0;
                 font-family: inherit;
             }
             .text-link-btn:hover {
-                color: #1E2E99;
+                color: #1D4ED8;
             }
 
             /* Vertical Timeline Component */
@@ -1194,8 +1215,8 @@
             <!-- Dedicated 24-Hour Daily Session Re-Login Screen (Displayed when credentials are already configured) -->
             <div id="daily-login-container" class="daily-login-container" style="display: none;">
                 <div class="daily-login-card">
-                    <div class="onboarding-status-pill configured" style="margin-bottom: 12px;">
-                        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <div class="daily-status-pill">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2">
                             <path d="M13 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h7l4 4v7a1 1 0 0 1-1 1z"/>
                             <path d="M10 2v4H5V2M5 14v-5h6v5"/>
                         </svg>

@@ -2,6 +2,12 @@
 
 All notable changes to Vela, newest first.
 
+## [0.10.20]
+
+### Fixed
+
+- **Contrast and typography on daily session verification card.** Redesigned the device credentials status badge and card typography with high-contrast, dark emerald and slate styling to ensure sharp text legibility against light backgrounds.
+
 ## [0.10.19]
 
 ### Added
