@@ -160,54 +160,91 @@ if (savedState) {
 }
 
 let currentFyersProvider: FyersProvider | null = null;
+let ws: VelaWorkspace | null = null;
 
-const ws = new VelaWorkspace('#chart', {
-    layout: '1',
-    symbol: 'NSE:NIFTY50-INDEX',
-    timeframe: '15',
-    live: true,
-    theme: 'light',
-    autofocus: true,
-    persist: 'vela-indian-terminal',
-    timezone: 'Asia/Kolkata',
-    timeframes: ['1', '5', '15', '30', '60', '120', '240', 'D', 'W', 'M'],
-    storage,
-    animations: {
-        liveBar: 120, // 120ms smooth fluid glide on forming candle wicks/body
-    },
-    currentPriceLine: true,
-    sync: {
-        crosshair: true,
-        style: true,
-        timeframe: false,
-        symbol: false,
-    },
-    providers: {
-        fyers: () => {
-            currentFyersProvider = new FyersProvider({
-                proxyUrl: 'http://127.0.0.1:5000',
-                wsUrl: 'ws://127.0.0.1:5000/ws/ticks',
-            });
-            return currentFyersProvider;
+function ensureWorkspaceInitialized(): VelaWorkspace {
+    if (ws) return ws;
+
+    ws = new VelaWorkspace('#chart', {
+        layout: '1',
+        symbol: 'NSE:NIFTY50-INDEX',
+        timeframe: '15',
+        live: true,
+        theme: 'light',
+        autofocus: true,
+        persist: 'vela-indian-terminal',
+        timezone: 'Asia/Kolkata',
+        timeframes: ['1', '5', '15', '30', '60', '120', '240', 'D', 'W', 'M'],
+        storage,
+        animations: {
+            liveBar: 120, // 120ms smooth fluid glide on forming candle wicks/body
         },
-    },
-    engines: {
-        pine: () => new PineEngine(),
-        demo: () => new DemoEngine(),
-    },
-    defaultLanguage: 'pine',
-    volume: true,
-    bars: 1000,
-    visibleRange: '1M',
-    topbar: {
-        left: ['symbol', 'timeframes', 'style', 'indicators', 'actions', 'undo-redo'],
-        right: ['layout', 'pine-scripts-action', 'actions', 'alerts', 'panels', 'screenshot', 'fullscreen'],
-    },
-});
+        currentPriceLine: true,
+        sync: {
+            crosshair: true,
+            style: true,
+            timeframe: false,
+            symbol: false,
+        },
+        providers: {
+            fyers: () => {
+                currentFyersProvider = new FyersProvider({
+                    proxyUrl: 'http://127.0.0.1:5000',
+                    wsUrl: 'ws://127.0.0.1:5000/ws/ticks',
+                });
+                return currentFyersProvider;
+            },
+        },
+        engines: {
+            pine: () => new PineEngine(),
+            demo: () => new DemoEngine(),
+        },
+        defaultLanguage: 'pine',
+        volume: true,
+        bars: 1000,
+        visibleRange: '1M',
+        topbar: {
+            left: ['symbol', 'timeframes', 'style', 'indicators', 'actions', 'undo-redo'],
+            right: ['layout', 'pine-scripts-action', 'actions', 'alerts', 'panels', 'screenshot', 'fullscreen'],
+        },
+    });
 
-ws.setTimezone('Asia/Kolkata');
+    ws.setTimezone('Asia/Kolkata');
+    (window as any).ws = ws;
 
-(window as any).ws = ws;
+    // Wire the active chart immediately
+    wireCellEvents(ws.chart);
+
+    // When new cells are created (e.g. 2h, 3, 4 layout), wire them and sync indicators
+    ws.on('cell:created', ({ id }) => {
+        if (!ws) return;
+        const cell = ws.cell(id);
+        if (cell) {
+            wireCellEvents(cell.chart);
+            triggerSyncAllIndicatorsAcrossLayout(100);
+        }
+    });
+
+    // When layout changes, ensure every cell in the new grid carries the indicators and styling
+    ws.on('layout:changed', () => {
+        triggerSyncAllIndicatorsAcrossLayout(120);
+        setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+            focusCMP();
+        }, 200);
+    });
+
+    ws.on('cell:active', () => {
+        lastPrice = null;
+        updateTabTitle();
+    });
+
+    void ws.chart.ready().then(() => {
+        updateTabTitle();
+    });
+
+    return ws;
+}
 
 // 1.1 Real-time Tab Title with Stock Name, Exchange & Live Price
 function parseSymbolVenue(rawSymbol: string): { exchange: string; ticker: string } {
@@ -242,6 +279,7 @@ let lastPrice: number | null = null;
 let lastSymbol: string = 'NSE:NIFTY50-INDEX';
 
 function updateTabTitle(price?: number | null, symbolOverride?: string): void {
+    if (!ws) return;
     const sym = symbolOverride ?? ws.chart.market?.symbol ?? lastSymbol;
     lastSymbol = sym;
 
@@ -482,6 +520,7 @@ function triggerSyncAllIndicatorsAcrossLayout(delay = 120): void {
  * from the primary chart (Chart 1) across all layout cells (2, 3, 4 panes).
  */
 async function syncAllIndicatorsAcrossLayout(): Promise<void> {
+    if (!ws || !wasAuthenticated) return;
     if (isSyncingLayout) return;
     isSyncingLayout = true;
     showCalculatingIndicator('Updating Indicator...');
@@ -704,36 +743,6 @@ function wireCellEvents(cellChart: any): void {
         }
     });
 }
-
-// Wire the active chart immediately
-wireCellEvents(ws.chart);
-
-// When new cells are created (e.g. 2h, 3, 4 layout), wire them and sync indicators
-ws.on('cell:created', ({ id }) => {
-    const cell = ws.cell(id);
-    if (cell) {
-        wireCellEvents(cell.chart);
-        triggerSyncAllIndicatorsAcrossLayout(100);
-    }
-});
-
-// When layout changes, ensure every cell in the new grid carries the indicators and styling
-ws.on('layout:changed', () => {
-    triggerSyncAllIndicatorsAcrossLayout(120);
-    setTimeout(() => {
-        window.dispatchEvent(new Event('resize'));
-        focusCMP();
-    }, 200);
-});
-
-ws.on('cell:active', () => {
-    lastPrice = null;
-    updateTabTitle();
-});
-
-void ws.chart.ready().then(() => {
-    updateTabTitle();
-});
 
 setInterval(() => {
     updateTabTitle();
@@ -1037,6 +1046,8 @@ async function checkFyersStatus() {
         if (res.ok) {
             const data = await res.json();
             if (data.authenticated) {
+                const wasInitialized = Boolean(ws);
+                ensureWorkspaceInitialized();
                 consecutiveOfflineCount = 0;
                 statusDot.className = 'status-dot online';
                 statusLabel.textContent = 'FYERS: Authenticated';
@@ -1048,16 +1059,17 @@ async function checkFyersStatus() {
                     headerLogoutBtn.style.display = 'inline-flex';
                 }
 
-                // If user just authenticated (transitioned from unauthenticated -> authenticated),
+                // If user just re-authenticated on an already-initialized workspace,
                 // immediately reload all charts & Pine Scripts with live data!
-                if (wasAuthenticated === false) {
-                    console.log('[terminal] First-time authentication detected! Refreshing terminal charts...');
+                if (wasInitialized && wasAuthenticated === false) {
+                    console.log('[terminal] Re-authentication detected! Refreshing terminal charts...');
                     void reloadChartsAndIndicators();
                 }
                 wasAuthenticated = true;
                 userRequestedReconfigure = false;
             } else {
                 wasAuthenticated = false;
+                hideCalculatingIndicator();
                 statusDot.className = 'status-dot';
                 if (headerLogoutBtn) {
                     headerLogoutBtn.classList.remove('visible');

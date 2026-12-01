@@ -2,6 +2,12 @@
 
 All notable changes to Vela, newest first.
 
+## [0.10.21]
+
+### Fixed
+
+- **Eliminate background chart and indicator loading during onboarding and daily login.** Defer workspace, data provider, and Pine Script indicator initialization until FYERS authentication succeeds, keeping the onboarding and daily session verification screens completely responsive with zero background CPU load.
+
 ## [0.10.20]
 
 ### Fixed
